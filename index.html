@@ -117,7 +117,7 @@ button.d{background:transparent;color:var(--dan);border:1px solid var(--dan)}
         <label>Observações (o que não está incluso etc.)</label><textarea id="qobs" rows="3"></textarea>
         <label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" id="qph" style="width:auto" checked> Mostrar fotos dos itens</label>
         <div class="row" style="margin-top:12px"><button class="b" id="qsave">Salvar orçamento</button><button class="b g2" id="qnew">Novo</button></div>
-        <button class="b" id="qpdf" style="width:100%;margin-top:8px">Imprimir / Salvar em PDF</button>
+        <button class="b" id="qpdf" style="width:100%;margin-top:8px">Gerar PDF e compartilhar</button>
       </div>
     </div>
     <div id="doc"></div>
@@ -153,7 +153,7 @@ $$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
 /* logo */
 function renderLogo(){const e=$('#bl');e.innerHTML=S.logo?`<img src="${S.logo}" style="width:100%;height:100%;object-fit:contain" alt="">`:'S'}
-$('#logo').onchange=e=>{const f=e.target.files[0];if(f)readImg(f,240,'image/png',d=>{S.logo=d;save();renderLogo();renderDoc();toast('Logo atualizado')})};
+$('#logo').onchange=e=>{const f=e.target.files[0];if(f)readImg(f,240,'image/png',d=>{S.logo=d;save();prepLogo();renderLogo();renderDoc();toast('Logo atualizado')})};
 
 /* produtos */
 let editId=null,photo='',delP=null;
@@ -224,7 +224,6 @@ $('#qsave').onclick=()=>{
   if(i>=0)S.quotes[i]=copy;else{S.quotes.unshift(copy);S.next=Math.max(S.next,Q.num)+1}
   if(save())toast('Orçamento salvo');
 };
-$('#qpdf').onclick=()=>window.print();
 $('#qnew').onclick=()=>{Q=newQ();fillQ();renderItems();renderDoc();scrollTo({top:0,behavior:'smooth'})};
 
 /* salvos */
@@ -238,14 +237,99 @@ $('#slist').onclick=e=>{
   if(x){if(delQ===x){S.quotes=S.quotes.filter(q=>q.id!==x);delQ=null;save();toast('Orçamento excluído')}else{delQ=x;setTimeout(()=>{delQ=null;renderSaved()},3000)}renderSaved()}
 };
 
+/* PDF direto no celular (sem imprimir) */
+function jpgInfo(b){let i=2;while(i<b.length-9){if(b[i]!==255){i++;continue}const m=b[i+1];if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC)return{h:b[i+5]<<8|b[i+6],w:b[i+7]<<8|b[i+8],c:b[i+9]};i+=2+(b[i+2]<<8|b[i+3])}return null}
+function d2b(u){const s=atob(u.split(',')[1]),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b}
+const pfix=s=>String(s==null?'':s).replace(/\u00a0/g,' ').replace(/[\u2013\u2014\u2212]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[^\x00-\xff]/g,'?');
+function makePDF(q){
+  const W=595,H=842,M=40,R=W-M,BOT=60,esc=s=>pfix(s).replace(/[\\()]/g,'\\$&');
+  const cv=document.createElement('canvas').getContext('2d');
+  const tw=(s,z,b)=>{cv.font=(b?'bold ':'')+z+'px Helvetica, Arial, sans-serif';return cv.measureText(pfix(s)).width*1.03};
+  const wrap=(s,z,w,b)=>{const o=[];String(s).split('\n').forEach(p=>{let l='';p.split(/\s+/).forEach(wd=>{const t=l?l+' '+wd:wd;if(l&&tw(t,z,b)>w){o.push(l);l=wd}else l=t});o.push(l)});return o};
+  const imgs=[],pages=[];let cur=null,y=0;
+  const imgId=u=>{let k=imgs.findIndex(x=>x.u===u);if(k<0){let b,inf;try{b=d2b(u);inf=jpgInfo(b)}catch(e){}if(!inf)return -1;imgs.push({u,b,w:inf.w,h:inf.h,c:inf.c});k=imgs.length-1}return k};
+  const fit=(k,bw,bh)=>{const m=imgs[k],s=Math.min(bw/m.w,bh/m.h);return{w:m.w*s,h:m.h*s}};
+  const np=()=>{cur=[];pages.push(cur);return H-M};
+  const col=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,((n>>8)&255)/255,(n&255)/255].map(x=>x.toFixed(3)).join(' ')};
+  const T=(x,yy,s,z,b,c)=>cur.push(`BT /F${b?2:1} ${z} Tf ${col(c||'#111111')} rg ${x.toFixed(1)} ${yy.toFixed(1)} Td (${esc(s)}) Tj ET`);
+  const RC=(x,yy,w,h,c)=>cur.push(`${col(c)} rg ${x} ${yy} ${w} ${h} re f`);
+  const LN=(x1,y1,x2,y2,c,w)=>cur.push(`${col(c)} RG ${w||.5} w ${x1} ${y1} m ${x2} ${y2} l S`);
+  const IM=(k,x,yy,w,h)=>cur.push(`q ${w.toFixed(1)} 0 0 ${h.toFixed(1)} ${x.toFixed(1)} ${yy.toFixed(1)} cm /Im${k} Do Q`);
+  const t=totals(q),ph=q.ph&&q.items.some(i=>i.img);
+  y=np();
+  let tx=M;
+  if(logoJ){const k=imgId(logoJ);if(k>=0){const f=fit(k,52,52);IM(k,M,y-f.h,f.w,f.h);tx=M+62}}
+  T(tx,y-18,'Sodrex Climatização',20,1,'#06306b');
+  T(tx,y-34,'Instalação de ar-condicionado',10,0,'#555555');
+  const rn='Orçamento nº '+pad(q.num),dl='Data: '+fd(q.date),vl='Válido até '+addDays(q.date,q.valid);
+  T(R-tw(rn,11,1),y-14,rn,11,1);T(R-tw(dl,10),y-28,dl,10);T(R-tw(vl,10),y-42,vl,10);
+  y-=62;LN(M,y,R,y,'#0a7cff',2);y-=22;
+  T(M,y,'Cliente: '+(q.client||'-'),11,1);y-=16;
+  if(q.phone){T(M,y,'Telefone: '+q.phone,10);y-=14}
+  if(q.addr){wrap('Endereço: '+q.addr,10,R-M).forEach(l=>{T(M,y,l,10);y-=13})}
+  y-=8;
+  const itemX=M+(ph?56:8),sr=R-8,ur=R-96,qr=R-176,itemW=qr-62-itemX;
+  const head=()=>{RC(M,y-18,R-M,18,'#06306b');const h=(s,x,r)=>T(r?x-tw(s,9,1):x,y-12,s,9,1,'#ffffff');h('Item',itemX);h('Qtd',qr,1);h('Unitário',ur,1);h('Subtotal',sr,1);y-=18};
+  head();
+  q.items.forEach(it=>{
+    const lines=wrap(it.name,10,itemW),k=ph&&it.img?imgId(it.img):-1,rh=Math.max(lines.length*12+10,k>=0?46:0);
+    if(y-rh<BOT){y=np();head()}
+    let ty=y-14;lines.forEach(l=>{T(itemX,ty,l,10);ty-=12});
+    if(k>=0){const f=fit(k,38,38);IM(k,M+8,y-4-f.h,f.w,f.h)}
+    const qs=it.qty+' '+it.unit,un=brl(it.price),sb=brl(it.qty*it.price);
+    T(qr-tw(qs,10),y-14,qs,10);T(ur-tw(un,10),y-14,un,10);T(sr-tw(sb,10,1),y-14,sb,10,1);
+    y-=rh;LN(M,y,R,y,'#dde4ee');
+  });
+  if(y<BOT+90)y=np();
+  y-=18;
+  const lab=(a,b,bold,z)=>{z=z||10;T(R-190,y,a,z,bold);T(R-tw(b,z,bold),y,b,z,bold);y-=z+6};
+  lab('Subtotal',brl(t.sub));
+  if(t.d)lab('Desconto'+(q.dt==='%'?' ('+q.disc+'%)':''),'- '+brl(t.d));
+  LN(R-190,y+8,R,y+8,'#06306b',1.5);y-=4;lab('Total',brl(t.total),1,14);
+  const ln=(s,z,b)=>{if(y<BOT)y=np();T(M,y,s,z,b);y-=z+4};
+  y-=8;
+  if(q.pay)wrap('Pagamento: '+q.pay,10,R-M).forEach(l=>ln(l,10));
+  if(q.obs){y-=6;ln('Observações:',10,1);wrap(q.obs,10,R-M).forEach(l=>ln(l,10))}
+  pages.forEach(c=>{const s='Sodrex Climatização - Obrigado pela preferência';c.push(`BT /F1 8 Tf ${col('#667788')} rg ${((W-tw(s,8))/2).toFixed(1)} 30 Td (${esc(s)}) Tj ET`)});
+  const n=imgs.length,parts=[],offs=[];let len=0;
+  const add=u=>{parts.push(u);len+=u.length};
+  const S8=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u};
+  const obj=(id,hd,st)=>{offs[id]=len;add(S8(id+' 0 obj\n'+hd));if(st){add(S8('\nstream\n'));add(st);add(S8('\nendstream'))}add(S8('\nendobj\n'))};
+  add(S8('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'));
+  const kids=pages.map((_,i)=>(5+n+2*i)+' 0 R').join(' ');
+  const res='<< /Font << /F1 3 0 R /F2 4 0 R >> /XObject << '+imgs.map((_,i)=>'/Im'+i+' '+(5+i)+' 0 R').join(' ')+' >> >>';
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids ['+kids+'] /Count '+pages.length+' >>');
+  obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  imgs.forEach((m,i)=>obj(5+i,'<< /Type /XObject /Subtype /Image /Width '+m.w+' /Height '+m.h+' /ColorSpace /'+(m.c===1?'DeviceGray':'DeviceRGB')+' /BitsPerComponent 8 /Filter /DCTDecode /Length '+m.b.length+' >>',m.b));
+  pages.forEach((c,i)=>{const pid=5+n+2*i,body=S8(c.join('\n'));obj(pid,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources '+res+' /Contents '+(pid+1)+' 0 R >>');obj(pid+1,'<< /Length '+body.length+' >>',body)});
+  const xr=len,total=5+n+pages.length*2;
+  let x='xref\n0 '+total+'\n0000000000 65535 f \n';
+  for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  x+='trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  add(S8(x));
+  return new Blob(parts,{type:'application/pdf'});
+}
+let logoJ='';
+function prepLogo(){logoJ='';if(!S.logo)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);logoJ=c.toDataURL('image/jpeg',.9)};im.src=S.logo}
+$('#qpdf').onclick=async()=>{
+  readQ();if(!Q.items.length){toast('Inclua ao menos um item');return}
+  let b;try{b=makePDF(Q)}catch(e){toast('Não foi possível gerar o PDF');return}
+  const name='Orcamento-Sodrex-'+pad(Q.num)+(Q.client.trim()?'-'+Q.client.trim().replace(/[^A-Za-z0-9]+/g,'-'):'')+'.pdf';
+  try{const f=new File([b],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Orçamento Sodrex'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('PDF gerado');
+};
+
 function showBk(){$('#bkinfo').textContent=S.lastBackup?'Último backup: '+fd(S.lastBackup)+'. Baixe outro de vez em quando.':'Baixe um backup de vez em quando para nunca perder nada.'}
 $('#bk').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-sodrex-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();S.lastBackup=today();save();showBk();toast('Backup baixado')};
-$('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const v=JSON.parse(r.result);if(!Array.isArray(v.products)||!Array.isArray(v.quotes))throw 0;S=Object.assign({products:[],quotes:[],logo:'',next:1,seeded:true},v);save();Q=newQ();renderLogo();renderProducts();fillQ();renderItems();renderDoc();renderSaved();showBk();toast('Backup restaurado')}catch(x){toast('Arquivo de backup inválido')}};r.readAsText(f)};
+$('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const v=JSON.parse(r.result);if(!Array.isArray(v.products)||!Array.isArray(v.quotes))throw 0;S=Object.assign({products:[],quotes:[],logo:'',next:1,seeded:true},v);save();Q=newQ();prepLogo();renderLogo();renderProducts();fillQ();renderItems();renderDoc();renderSaved();showBk();toast('Backup restaurado')}catch(x){toast('Arquivo de backup inválido')}};r.readAsText(f)};
 (async()=>{
   try{const v=await DB.get();if(v)S=Object.assign(S,v);else{try{const r=localStorage.getItem('sodrex_v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}}}catch(e){toast('Armazenamento indisponível neste navegador')}
   if(!S.seeded){S.seeded=true;S.products.push({id:uid(),name:'Instalação de ar-condicionado 12000 BTUs (com suporte)',price:800,unit:'serviço',img:''},{id:uid(),name:'Instalação de ar 12000 BTUs com canaleta (até 3 m)',price:950,unit:'serviço',img:''});save()}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  Q=newQ();renderLogo();renderProducts();fillQ();renderItems();renderDoc();showBk();
+  Q=newQ();prepLogo();renderLogo();renderProducts();fillQ();renderItems();renderDoc();showBk();
 })();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

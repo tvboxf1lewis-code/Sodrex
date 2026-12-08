@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sodrex Climatização — Orçamentos</title>
+<meta name="claude:search" content="Programa de orçamentos para a Sodrex Climatização. Cadastra produtos e serviços com preço e foto, monta o orçamento escolhendo a quantidade, calcula subtotal, desconto e total, guarda os orçamentos salvos e gera um documento pronto para exportar em PDF.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a7cff">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f2f6fb;--card:#fff;--tx:#0f1b2d;--mut:#5b6b80;--pri:#0a7cff;--bd:#d8e1ed;--dan:#d63b3b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--card:#17202f;--tx:#e8eef7;--mut:#93a3b8;--bd:#2a3649;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1522;--card:#17202f;--tx:#e8eef7;--mut:#93a3b8;--bd:#2a3649;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:linear-gradient(120deg,#06306b,#0a7cff);color:#fff}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{margin:0;font-size:19px}.brand small{opacity:.85}
+.bl{width:42px;height:42px;border-radius:10px;background:#fff;color:#0a7cff;display:grid;place-items:center;font-weight:800;font-size:22px;object-fit:contain;overflow:hidden}
+.lg{font-size:12px;border:1px solid #fff8;border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.lg input{display:none}
+nav{display:flex;gap:6px;padding:10px 12px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--bd)}
+nav button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+nav button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.pane{display:none}.pane.on{display:block}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.box h3{margin:0 0 10px;font-size:16px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
+button.b{padding:10px 14px;border:0;border-radius:8px;background:var(--pri);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.g2{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button.d{background:transparent;color:var(--dan);border:1px solid var(--dan)}
+.card{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
+.card:first-child{border-top:0}
+.card img,.ph{width:52px;height:52px;border-radius:8px;object-fit:cover;background:var(--bg);display:grid;place-items:center;flex:none}
+.card .g{flex:1;min-width:0}.card .g b{display:block;overflow-wrap:anywhere}.card .g span,.muted{color:var(--mut);font-size:13px}
+.card button{padding:7px 10px;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:8px;font:inherit;font-size:13px;cursor:pointer}
+.card button.d{color:var(--dan);border-color:var(--dan)}
+.it{display:grid;grid-template-columns:1fr 70px 100px 34px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
+.it .n{grid-column:1/-1;font-weight:600;font-size:14px}
+.it .s{grid-column:1/4;text-align:right;font-size:13px;color:var(--mut)}
+.it input{padding:7px}
+.layout{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:900px){.layout{grid-template-columns:420px 1fr;align-items:start}}
+#doc{background:#fff;color:#111;border:1px solid var(--bd);border-radius:10px;padding:22px;font-size:14px;overflow-x:auto}
+#doc .dh{display:flex;gap:12px;align-items:center;border-bottom:3px solid #0a7cff;padding-bottom:12px;flex-wrap:wrap}
+#doc .dl{width:56px;height:56px;object-fit:contain}
+#doc h2{margin:0;color:#06306b;font-size:22px}#doc p{margin:2px 0}
+#doc .dn{margin-left:auto;text-align:right;font-size:13px}
+#doc .dc{margin:14px 0;line-height:1.6}
+#doc table{width:100%;border-collapse:collapse;min-width:380px}
+#doc th{background:#06306b;color:#fff;text-align:left;padding:7px;font-size:12px}
+#doc td{padding:7px;border-bottom:1px solid #dde4ee;vertical-align:middle}
+#doc td img{width:46px;height:46px;object-fit:cover;border-radius:6px;display:block}
+#doc .r{text-align:right;white-space:nowrap}
+#doc .tt{margin:12px 0 0 auto;width:min(280px,100%)}
+#doc .tt div{display:flex;justify-content:space-between;padding:3px 0}
+#doc .tt .T{font-size:18px;font-weight:800;color:#06306b;border-top:2px solid #06306b;margin-top:4px;padding-top:6px}
+#doc .ob{margin-top:14px;white-space:pre-wrap}
+#doc .ft{margin-top:22px;text-align:center;color:#667;font-size:12px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#06306b;color:#fff;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
+#toast.on{opacity:1}
+@media print{header,nav,.noprint,.edit{display:none!important}.pane{display:none!important}#pq{display:block!important}.layout{display:block}#doc{border:0;padding:0}body{background:#fff}main{padding:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div id="bl" class="bl">S</div><div><h1>Sodrex Climatização</h1><small>Produtos e orçamentos</small></div></div>
+  <label class="lg">Trocar logo<input type="file" id="logo" accept="image/*"></label>
+</header>
+<nav>
+  <button data-t="p" class="on">Produtos</button>
+  <button data-t="q">Orçamento</button>
+  <button data-t="s">Salvos</button>
+</nav>
+<main>
+<section class="pane on" id="pp">
+  <div class="box">
+    <h3 id="pt">Novo produto</h3>
+    <label>Nome do produto ou serviço</label><input id="pn" placeholder="Ex.: Instalação de ar 12000 BTUs">
+    <div class="row">
+      <div><label>Preço (R$)</label><input id="pv" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00"></div>
+      <div><label>Unidade</label><select id="pu"><option>un</option><option>serviço</option><option>m</option><option>m²</option><option>kit</option><option>h</option></select></div>
+    </div>
+    <label>Foto do produto (opcional)</label>
+    <div class="row"><input type="file" id="pf" accept="image/*"><img id="pprev" alt="" style="display:none;width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none;min-width:0"></div>
+    <div class="row" style="margin-top:12px"><button class="b" id="psave">Salvar produto</button><button class="b g2" id="pcancel" style="display:none">Cancelar edição</button></div>
+  </div>
+  <div class="box"><h3>Meus produtos</h3><div id="plist"></div></div>
+</section>
+
+<section class="pane" id="pq">
+  <div class="layout">
+    <div class="edit">
+      <div class="box">
+        <h3>Cliente</h3>
+        <label>Nome</label><input id="qc">
+        <div class="row"><div><label>Telefone</label><input id="qp" inputmode="tel"></div><div><label>Endereço</label><input id="qa"></div></div>
+        <div class="row"><div><label>Data</label><input id="qd" type="date"></div><div><label>Validade (dias)</label><input id="qv" type="number" min="1"></div></div>
+      </div>
+      <div class="box">
+        <h3>Adicionar itens</h3>
+        <label>Produto cadastrado</label>
+        <div class="row"><select id="sel" style="flex:3"></select><input id="aq" type="number" min="1" value="1" style="flex:1;min-width:70px" aria-label="Quantidade"><button class="b" id="add" style="flex:1">Incluir</button></div>
+        <label>Item avulso (sem cadastro)</label>
+        <div class="row"><input id="ax" placeholder="Descrição" style="flex:3"><input id="ap" type="number" step="0.01" min="0" placeholder="R$" style="flex:1"><button class="b g2" id="addx" style="flex:1">Incluir</button></div>
+        <div id="items" style="margin-top:10px"></div>
+      </div>
+      <div class="box">
+        <h3>Condições</h3>
+        <div class="row"><div><label>Desconto</label><input id="qdisc" type="number" min="0" step="0.01" value="0"></div><div><label>Tipo</label><select id="qdt"><option value="R">R$</option><option value="%">%</option></select></div></div>
+        <label>Forma de pagamento</label><input id="qpay">
+        <label>Observações (o que não está incluso etc.)</label><textarea id="qobs" rows="3"></textarea>
+        <label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" id="qph" style="width:auto" checked> Mostrar fotos dos itens</label>
+        <div class="row" style="margin-top:12px"><button class="b" id="qsave">Salvar orçamento</button><button class="b g2" id="qnew">Novo</button></div>
+        <button class="b" id="qpdf" style="width:100%;margin-top:8px">Imprimir / Salvar em PDF</button>
+      </div>
+    </div>
+    <div id="doc"></div>
+  </div>
+</section>
+
+<section class="pane" id="ps"><div class="box"><h3>Backup</h3><p class="muted" id="bkinfo"></p><div class="row"><button class="b" id="bk">Baixar backup</button><label style="margin:0;padding:10px 14px;border:1px solid var(--bd);border-radius:8px;font-size:15px;font-weight:600;color:var(--tx);cursor:pointer;text-align:center">Restaurar backup<input type="file" id="rs" accept=".json,application/json" style="display:none"></label></div></div><div class="box"><h3>Orçamentos salvos</h3><div id="slist"></div></div></section>
+</main>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().slice(0,10);
+const fd=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR');
+const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+(+n||0));return x.toLocaleDateString('pt-BR')};
+const pad=n=>String(n).padStart(4,'0');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+let S={products:[],quotes:[],logo:'',next:1,seeded:false};
+const DB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('sodrex',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+async get(){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get('S');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+async put(v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,'S');t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
+function save(){DB.put(S).catch(()=>toast('Erro ao salvar. Baixe um backup.'));return true}
+
+function readImg(file,max,type,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL(type,.82))};im.src=r.result};r.readAsDataURL(file)}
+
+/* abas */
+function tab(t){$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p'+t));if(t==='s')renderSaved();if(t==='q')renderDoc()}
+$$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+/* logo */
+function renderLogo(){const e=$('#bl');e.innerHTML=S.logo?`<img src="${S.logo}" style="width:100%;height:100%;object-fit:contain" alt="">`:'S'}
+$('#logo').onchange=e=>{const f=e.target.files[0];if(f)readImg(f,240,'image/png',d=>{S.logo=d;save();renderLogo();renderDoc();toast('Logo atualizado')})};
+
+/* produtos */
+let editId=null,photo='',delP=null;
+function renderProducts(){
+  $('#plist').innerHTML=S.products.length?S.products.map(p=>`<div class="card">${p.img?`<img src="${p.img}" alt="">`:'<div class="ph">📦</div>'}<div class="g"><b>${esc(p.name)}</b><span>${brl(p.price)} / ${esc(p.unit)}</span></div><button data-e="${p.id}">Editar</button><button class="d" data-d="${p.id}">${delP===p.id?'Confirmar?':'Excluir'}</button></div>`).join(''):'<p class="muted">Nenhum produto ainda.</p>';
+  $('#sel').innerHTML=S.products.length?S.products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${brl(p.price)}</option>`).join(''):'<option value="">Cadastre um produto primeiro</option>';
+}
+$('#plist').onclick=e=>{
+  const ed=e.target.dataset.e,dl=e.target.dataset.d;
+  if(ed){const p=S.products.find(x=>x.id===ed);editId=ed;photo=p.img||'';$('#pn').value=p.name;$('#pv').value=p.price;$('#pu').value=p.unit;prev();$('#pt').textContent='Editando produto';$('#pcancel').style.display='';scrollTo({top:0,behavior:'smooth'})}
+  if(dl){if(delP===dl){S.products=S.products.filter(x=>x.id!==dl);delP=null;save();toast('Produto excluído')}else{delP=dl;setTimeout(()=>{delP=null;renderProducts()},3000)}renderProducts()}
+};
+function prev(){const i=$('#pprev');i.src=photo||'';i.style.display=photo?'':'none'}
+function resetP(){editId=null;photo='';$('#pn').value='';$('#pv').value='';$('#pf').value='';$('#pt').textContent='Novo produto';$('#pcancel').style.display='none';prev()}
+$('#pf').onchange=e=>{const f=e.target.files[0];if(f)readImg(f,220,'image/jpeg',d=>{photo=d;prev()})};
+$('#pcancel').onclick=resetP;
+$('#psave').onclick=()=>{
+  const name=$('#pn').value.trim(),price=parseFloat($('#pv').value);
+  if(!name||isNaN(price)||price<0){toast('Informe nome e preço');return}
+  const o={name,price,unit:$('#pu').value,img:photo};
+  if(editId){Object.assign(S.products.find(x=>x.id===editId),o)}else S.products.push(Object.assign({id:uid()},o));
+  if(save())toast('Produto salvo');resetP();renderProducts();
+};
+
+/* orçamento */
+const newQ=()=>({id:uid(),num:S.next,client:'',phone:'',addr:'',date:today(),valid:7,items:[],disc:0,dt:'R',pay:'À vista ou em até 10x no cartão',obs:'',ph:true});
+let Q=newQ();
+function fillQ(){$('#qc').value=Q.client;$('#qp').value=Q.phone;$('#qa').value=Q.addr;$('#qd').value=Q.date;$('#qv').value=Q.valid;$('#qdisc').value=Q.disc;$('#qdt').value=Q.dt;$('#qpay').value=Q.pay;$('#qobs').value=Q.obs;$('#qph').checked=Q.ph}
+function readQ(){Q.client=$('#qc').value;Q.phone=$('#qp').value;Q.addr=$('#qa').value;Q.date=$('#qd').value||today();Q.valid=$('#qv').value||7;Q.disc=parseFloat($('#qdisc').value)||0;Q.dt=$('#qdt').value;Q.pay=$('#qpay').value;Q.obs=$('#qobs').value;Q.ph=$('#qph').checked}
+['qc','qp','qa','qd','qv','qdisc','qdt','qpay','qobs','qph'].forEach(i=>$('#'+i).addEventListener('input',()=>{readQ();renderDoc()}));
+function totals(q){const sub=q.items.reduce((a,i)=>a+i.qty*i.price,0);let d=q.dt==='%'?sub*q.disc/100:q.disc;d=Math.min(Math.max(d||0,0),sub);return{sub,d,total:sub-d}}
+
+function renderItems(){
+  $('#items').innerHTML=Q.items.length?Q.items.map((it,i)=>`<div class="it"><div class="n">${esc(it.name)}</div><input type="number" min="0" step="any" value="${it.qty}" data-q="${i}" aria-label="Quantidade"><input type="number" min="0" step="0.01" value="${it.price}" data-p="${i}" aria-label="Preço unitário"><button class="b d" data-r="${i}" style="padding:6px" aria-label="Remover">✕</button><div class="s" id="sub${i}">${esc(it.unit)} · subtotal ${brl(it.qty*it.price)}</div></div>`).join(''):'<p class="muted">Nenhum item no orçamento.</p>';
+}
+$('#items').addEventListener('input',e=>{
+  const q=e.target.dataset.q,p=e.target.dataset.p,i=q!=null?q:p;if(i==null)return;
+  const it=Q.items[i];if(q!=null)it.qty=parseFloat(e.target.value)||0;else it.price=parseFloat(e.target.value)||0;
+  $('#sub'+i).textContent=`${it.unit} · subtotal ${brl(it.qty*it.price)}`;renderDoc();
+});
+$('#items').addEventListener('click',e=>{const r=e.target.dataset.r;if(r!=null){Q.items.splice(r,1);renderItems();renderDoc()}});
+$('#add').onclick=()=>{
+  const p=S.products.find(x=>x.id===$('#sel').value);if(!p){toast('Escolha um produto');return}
+  const n=parseFloat($('#aq').value)||1,ex=Q.items.find(i=>i.pid===p.id&&i.price===p.price);
+  if(ex)ex.qty+=n;else Q.items.push({pid:p.id,name:p.name,price:p.price,unit:p.unit,img:p.img,qty:n});
+  $('#aq').value=1;renderItems();renderDoc();
+};
+$('#addx').onclick=()=>{
+  const name=$('#ax').value.trim(),price=parseFloat($('#ap').value);
+  if(!name||isNaN(price)){toast('Informe descrição e preço');return}
+  Q.items.push({name,price,unit:'un',img:'',qty:1});$('#ax').value='';$('#ap').value='';renderItems();renderDoc();
+};
+
+function renderDoc(){
+  const t=totals(Q),ph=Q.ph&&Q.items.some(i=>i.img);
+  $('#doc').innerHTML=`<div class="dh">${S.logo?`<img class="dl" src="${S.logo}" alt="">`:''}<div><h2>Sodrex Climatização</h2><p>Instalação de ar-condicionado</p></div><div class="dn"><b>Orçamento nº ${pad(Q.num)}</b><br>Data: ${fd(Q.date)}<br>Válido até ${addDays(Q.date,Q.valid)}</div></div>
+  <div class="dc"><b>Cliente:</b> ${esc(Q.client)||'—'}${Q.phone?`<br><b>Telefone:</b> ${esc(Q.phone)}`:''}${Q.addr?`<br><b>Endereço:</b> ${esc(Q.addr)}`:''}</div>
+  <table><thead><tr>${ph?'<th></th>':''}<th>Item</th><th class="r">Qtd</th><th class="r">Unitário</th><th class="r">Subtotal</th></tr></thead><tbody>
+  ${Q.items.length?Q.items.map(i=>`<tr>${ph?`<td style="width:56px">${i.img?`<img src="${i.img}" alt="">`:''}</td>`:''}<td>${esc(i.name)}</td><td class="r">${i.qty} ${esc(i.unit)}</td><td class="r">${brl(i.price)}</td><td class="r"><b>${brl(i.qty*i.price)}</b></td></tr>`).join(''):`<tr><td colspan="5" style="color:#889">Adicione itens ao orçamento.</td></tr>`}</tbody></table>
+  <div class="tt"><div><span>Subtotal</span><span>${brl(t.sub)}</span></div>${t.d?`<div><span>Desconto${Q.dt==='%'?` (${Q.disc}%)`:''}</span><span>− ${brl(t.d)}</span></div>`:''}<div class="T"><span>Total</span><span>${brl(t.total)}</span></div></div>
+  ${Q.pay?`<div class="ob"><b>Pagamento:</b> ${esc(Q.pay)}</div>`:''}${Q.obs?`<div class="ob"><b>Observações:</b>\n${esc(Q.obs)}</div>`:''}
+  <div class="ft">Sodrex Climatização · Obrigado pela preferência</div>`;
+}
+
+$('#qsave').onclick=()=>{
+  readQ();if(!Q.items.length){toast('Inclua ao menos um item');return}
+  const copy=JSON.parse(JSON.stringify(Q)),i=S.quotes.findIndex(x=>x.id===Q.id);
+  if(i>=0)S.quotes[i]=copy;else{S.quotes.unshift(copy);S.next=Math.max(S.next,Q.num)+1}
+  if(save())toast('Orçamento salvo');
+};
+$('#qpdf').onclick=()=>window.print();
+$('#qnew').onclick=()=>{Q=newQ();fillQ();renderItems();renderDoc();scrollTo({top:0,behavior:'smooth'})};
+
+/* salvos */
+let delQ=null;
+function renderSaved(){
+  $('#slist').innerHTML=S.quotes.length?S.quotes.map(q=>`<div class="card"><div class="g"><b>Nº ${pad(q.num)} · ${esc(q.client)||'Sem nome'}</b><span>${fd(q.date)} · ${brl(totals(q).total)}</span></div><button data-o="${q.id}">Abrir</button><button class="d" data-x="${q.id}">${delQ===q.id?'Confirmar?':'Excluir'}</button></div>`).join(''):'<p class="muted">Nenhum orçamento salvo ainda.</p>';
+}
+$('#slist').onclick=e=>{
+  const o=e.target.dataset.o,x=e.target.dataset.x;
+  if(o){Q=JSON.parse(JSON.stringify(S.quotes.find(q=>q.id===o)));fillQ();renderItems();tab('q')}
+  if(x){if(delQ===x){S.quotes=S.quotes.filter(q=>q.id!==x);delQ=null;save();toast('Orçamento excluído')}else{delQ=x;setTimeout(()=>{delQ=null;renderSaved()},3000)}renderSaved()}
+};
+
+function showBk(){$('#bkinfo').textContent=S.lastBackup?'Último backup: '+fd(S.lastBackup)+'. Baixe outro de vez em quando.':'Baixe um backup de vez em quando para nunca perder nada.'}
+$('#bk').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-sodrex-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();S.lastBackup=today();save();showBk();toast('Backup baixado')};
+$('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const v=JSON.parse(r.result);if(!Array.isArray(v.products)||!Array.isArray(v.quotes))throw 0;S=Object.assign({products:[],quotes:[],logo:'',next:1,seeded:true},v);save();Q=newQ();renderLogo();renderProducts();fillQ();renderItems();renderDoc();renderSaved();showBk();toast('Backup restaurado')}catch(x){toast('Arquivo de backup inválido')}};r.readAsText(f)};
+(async()=>{
+  try{const v=await DB.get();if(v)S=Object.assign(S,v);else{try{const r=localStorage.getItem('sodrex_v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}}}catch(e){toast('Armazenamento indisponível neste navegador')}
+  if(!S.seeded){S.seeded=true;S.products.push({id:uid(),name:'Instalação de ar-condicionado 12000 BTUs (com suporte)',price:800,unit:'serviço',img:''},{id:uid(),name:'Instalação de ar 12000 BTUs com canaleta (até 3 m)',price:950,unit:'serviço',img:''});save()}
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  Q=newQ();renderLogo();renderProducts();fillQ();renderItems();renderDoc();showBk();
+})();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
